@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeForge — Builder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+  <link rel="stylesheet" href="/static/css/builder.css">
+</head>
+<body class="builder-page">
+
+  <nav class="builder-nav">
+    <a href="/dashboard" class="back-link">← Dashboard</a>
+    <div class="logo">Resume<span>Forge</span></div>
+    <div class="nav-actions">
+      <span class="nav-user">{{ user_name }}</span>
+      <button onclick="saveResume()" class="btn-save" id="saveBtn">💾 Save</button>
+      <button onclick="printResume()" class="btn-print">🖨 Print</button>
+    </div>
+  </nav>
+
+  <div class="builder-layout">
+
+    <!-- FORM PANEL -->
+    <aside class="form-panel">
+      <div class="panel-scroll">
+
+        <!-- Photo Upload -->
+        <div class="form-section">
+          <div class="fs-header"><span class="fs-num">00</span><h3>Profile Photo</h3></div>
+          <div class="photo-upload-area" onclick="document.getElementById('photo-input').click()">
+            <div id="photo-preview" class="photo-preview-circle">
+              <span class="photo-placeholder">📷<br><small>Click to upload</small></span>
+            </div>
+            <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="uploadPhoto(this)">
+          </div>
+          <p class="field-hint" style="text-align:center">JPG, PNG, WEBP supported</p>
+        </div>
+
+        <div class="form-section">
+          <div class="fs-header"><span class="fs-num">01</span><h3>Personal Info</h3></div>
+          <input type="text" id="f-name" placeholder="Full Name" class="field" oninput="updatePreview()">
+          <input type="text" id="f-title" placeholder="Professional Title" class="field" oninput="updatePreview()">
+          <input type="email" id="f-email" placeholder="Email Address" class="field" oninput="updatePreview()">
+          <input type="tel" id="f-phone" placeholder="Phone Number" class="field" oninput="updatePreview()">
+          <input type="text" id="f-location" placeholder="City, Country" class="field" oninput="updatePreview()">
+          <input type="text" id="f-linkedin" placeholder="LinkedIn URL" class="field" oninput="updatePreview()">
+          <input type="text" id="f-github" placeholder="GitHub / Portfolio URL" class="field" oninput="updatePreview()">
+        </div>
+
+        <div class="form-section">
+          <div class="fs-header"><span class="fs-num">02</span><h3>Summary</h3></div>
+          <textarea id="f-summary" rows="4" placeholder="Write a compelling 2-3 sentence professional summary..." class="field" oninput="updatePreview()"></textarea>
+        </div>
+
+        <div class="form-section">
+          <div class="fs-header"><span class="fs-num">03</span><h3>Experience</h3></div>
+          <div id="exp-list"></div>
+          <button class="btn-add" onclick="addExperience()">+ Add Experience</button>
+        </div>
+
+        <div class="form-section">
+          <div class="fs-header"><span class="fs-num">04</span><h3>Education</h3></div>
+          <div id="edu-list"></div>
+          <button class="btn-add" onclick="addEducation()">+ Add Education</button>
+        </div>
+
+        <div class="form-section">
+          <div class="fs-header"><span class="fs-num">05</span><h3>Skills</h3></div>
+          <input type="text" id="f-skills" placeholder="Python, Flask, SQL, HTML, CSS..." class="field" oninput="updatePreview()">
+          <p class="field-hint">Separate skills with commas</p>
+        </div>
+
+        <div class="form-section">
+          <div class="fs-header"><span class="fs-num">06</span><h3>Projects</h3></div>
+          <div id="proj-list"></div>
+          <button class="btn-add" onclick="addProject()">+ Add Project</button>
+        </div>
+
+        <div class="form-section">
+          <div class="fs-header"><span class="fs-num">07</span><h3>Certifications</h3></div>
+          <textarea id="f-certs" rows="3" placeholder="AWS Certified Developer (2024)..." class="field" oninput="updatePreview()"></textarea>
+        </div>
+
+        <div class="form-section save-name-section">
+          <label>Resume Name (for saving)</label>
+          <input type="text" id="f-resume-name" placeholder="e.g. Software Engineer Resume" class="field">
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- PREVIEW PANEL -->
+    <main class="preview-panel">
+      <div class="preview-wrapper">
+        <div class="resume-paper" id="resume-paper">
+
+          <div class="rp-header">
+            <div class="rp-photo-wrap">
+              <div class="rp-photo-circle" id="pr-photo-circle">
+                <span class="rp-photo-initials" id="pr-initials">?</span>
+              </div>
+            </div>
+            <div class="rp-name-block">
+              <h1 id="pr-name">Your Name</h1>
+              <p id="pr-title" class="pr-title">Professional Title</p>
+              <div class="rp-contact" id="pr-contact"></div>
+            </div>
+          </div>
+
+          <div class="rp-body">
+            <section class="rp-section" id="pr-summary-sec">
+              <h2 class="rp-section-title">Profile</h2>
+              <p id="pr-summary"></p>
+            </section>
+            <section class="rp-section" id="pr-exp-sec">
+              <h2 class="rp-section-title">Experience</h2>
+              <div id="pr-experience"></div>
+            </section>
+            <section class="rp-section" id="pr-edu-sec">
+              <h2 class="rp-section-title">Education</h2>
+              <div id="pr-education"></div>
+            </section>
+            <section class="rp-section" id="pr-skills-sec">
+              <h2 class="rp-section-title">Skills</h2>
+              <div id="pr-skills" class="rp-skills"></div>
+            </section>
+            <section class="rp-section" id="pr-proj-sec">
+              <h2 class="rp-section-title">Projects</h2>
+              <div id="pr-projects"></div>
+            </section>
+            <section class="rp-section" id="pr-cert-sec">
+              <h2 class="rp-section-title">Certifications</h2>
+              <p id="pr-certs"></p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/js/builder.js"></script>
+</body>
+</html>

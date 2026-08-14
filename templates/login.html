@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeForge — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/auth.css">
+</head>
+<body>
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="brand">Resume<span>Forge</span></div>
+      <h1>Build resumes<br><em>that get you hired.</em></h1>
+      <p>Create stunning, professional resumes with live preview. Save and manage multiple versions — all stored locally.</p>
+      <div class="feature-pills">
+        <span>⚡ Live Preview</span>
+        <span>💾 Auto Save</span>
+        <span>🖨 PDF Export</span>
+        <span>📸 Photo Upload</span>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-card">
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Sign in to your account</p>
+
+        <div id="error-msg" class="error-box" style="display:none"></div>
+
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" class="auth-input">
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Enter your password" class="auth-input">
+        </div>
+
+        <button class="auth-btn" onclick="doLogin()">Sign In →</button>
+
+        <p class="auth-switch">Don't have an account? <a href="/register">Create one</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function doLogin() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const errBox = document.getElementById('error-msg');
+
+      if (!email || !password) {
+        errBox.textContent = 'Please fill in all fields.';
+        errBox.style.display = 'block'; return;
+      }
+
+      const btn = document.querySelector('.auth-btn');
+      btn.textContent = 'Signing in...'; btn.disabled = true;
+
+      try {
+        const res = await fetch('/login', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = '/dashboard';
+        } else {
+          errBox.textContent = data.message || 'Login failed.';
+          errBox.style.display = 'block';
+          btn.textContent = 'Sign In →'; btn.disabled = false;
+        }
+      } catch(e) {
+        errBox.textContent = 'Something went wrong. Try again.';
+        errBox.style.display = 'block';
+        btn.textContent = 'Sign In →'; btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+  </script>
+</body>
+</html>

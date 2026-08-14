@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeForge — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body class="home-page">
+
+  <nav class="navbar">
+    <div class="logo">Resume<span>Forge</span></div>
+    <div class="nav-right">
+      <span class="welcome-text">👋 {{ user_name }}</span>
+      <a href="/builder" class="btn-primary">+ New Resume</a>
+      <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-text">
+      <p class="overline">Your Dashboard</p>
+      <h1>Hello, <em>{{ user_name }}!</em></h1>
+      <p class="hero-sub">Manage all your resumes in one place. Create, edit, and export with a single click.</p>
+      <a href="/builder" class="btn-hero">+ Create New Resume</a>
+    </div>
+    <div class="hero-card-preview">
+      <div class="mock-card">
+        <div class="mc-avatar"></div>
+        <div class="mc-lines">
+          <div class="mc-line w80 bold"></div>
+          <div class="mc-line w50"></div>
+          <div class="mc-line w60"></div>
+        </div>
+        <div class="mc-section">
+          <div class="mc-label"></div>
+          <div class="mc-line w90"></div>
+          <div class="mc-line w70"></div>
+        </div>
+        <div class="mc-section">
+          <div class="mc-label"></div>
+          <div class="mc-tag"></div>
+          <div class="mc-tag"></div>
+          <div class="mc-tag"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="saved-section">
+    <div class="section-header">
+      <h2>Your Resumes</h2>
+      <span id="resume-count" class="badge">0 saved</span>
+    </div>
+    <div id="resume-grid" class="resume-grid">
+      <div class="empty-state">
+        <div class="empty-icon">📄</div>
+        <p>No resumes yet. Create your first one!</p>
+        <a href="/builder" class="btn-secondary">Create Resume</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    async function loadResumes() {
+      const res = await fetch('/api/resumes');
+      const resumes = await res.json();
+      const grid = document.getElementById('resume-grid');
+      const count = document.getElementById('resume-count');
+      count.textContent = resumes.length + ' saved';
+      if (resumes.length === 0) return;
+
+      grid.innerHTML = resumes.map(r => `
+        <div class="resume-card" onclick="window.location='/builder?id=${r.id}'">
+          <div class="rc-photo">
+            ${r.photo
+              ? `<img src="${r.photo}" alt="photo">`
+              : `<div class="rc-icon">📋</div>`}
+          </div>
+          <div class="rc-info">
+            <h3>${r.name}</h3>
+            <p>Updated: ${new Date(r.updated_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</p>
+          </div>
+          <div class="rc-actions">
+            <button class="btn-edit" onclick="event.stopPropagation();window.location='/builder?id=${r.id}'">Edit</button>
+            <button class="btn-delete" onclick="event.stopPropagation();deleteResume(${r.id},this)">Delete</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function deleteResume(id, btn) {
+      if (!confirm('Delete this resume?')) return;
+      await fetch('/api/resumes/'+id, {method:'DELETE'});
+      btn.closest('.resume-card').remove();
+    }
+
+    loadResumes();
+  </script>
+</body>
+</html>

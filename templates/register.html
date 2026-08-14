@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeForge — Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/auth.css">
+</head>
+<body>
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="brand">Resume<span>Forge</span></div>
+      <h1>Your career<br><em>starts here.</em></h1>
+      <p>Join ResumeForge and create professional resumes in minutes. Live preview, photo upload, and PDF export — all free.</p>
+      <div class="feature-pills">
+        <span>⚡ Live Preview</span>
+        <span>💾 Auto Save</span>
+        <span>🖨 PDF Export</span>
+        <span>📸 Photo Upload</span>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-card">
+        <h2>Create account</h2>
+        <p class="auth-sub">Start building for free</p>
+
+        <div id="error-msg" class="error-box" style="display:none"></div>
+
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="name" placeholder="Your full name" class="auth-input">
+        </div>
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" class="auth-input">
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Min. 6 characters" class="auth-input">
+        </div>
+        <div class="field-group">
+          <label>Confirm Password</label>
+          <input type="password" id="confirm" placeholder="Repeat your password" class="auth-input">
+        </div>
+
+        <button class="auth-btn" onclick="doRegister()">Create Account →</button>
+
+        <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function doRegister() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+      const errBox = document.getElementById('error-msg');
+
+      if (!name || !email || !password) {
+        errBox.textContent = 'Please fill in all fields.';
+        errBox.style.display = 'block'; return;
+      }
+      if (password.length < 6) {
+        errBox.textContent = 'Password must be at least 6 characters.';
+        errBox.style.display = 'block'; return;
+      }
+      if (password !== confirm) {
+        errBox.textContent = 'Passwords do not match.';
+        errBox.style.display = 'block'; return;
+      }
+
+      const btn = document.querySelector('.auth-btn');
+      btn.textContent = 'Creating...'; btn.disabled = true;
+
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = '/dashboard';
+        } else {
+          errBox.textContent = data.message || 'Registration failed.';
+          errBox.style.display = 'block';
+          btn.textContent = 'Create Account →'; btn.disabled = false;
+        }
+      } catch(e) {
+        errBox.textContent = 'Something went wrong. Try again.';
+        errBox.style.display = 'block';
+        btn.textContent = 'Create Account →'; btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('keydown', e => { if(e.key === 'Enter') doRegister(); });
+  </script>
+</body>
+</html>
